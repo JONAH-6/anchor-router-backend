@@ -1,0 +1,36 @@
+# Render Blueprint — one-click provisioning for the Anchor Router backend.
+# Secrets are marked `sync: false` so you set them manually in the dashboard.
+#
+# Usage:
+#   1. Push this repo to GitHub
+#   2. Render dashboard → New → Blueprint → connect repo
+#   3. Open the created service → Environment → fill in the sync:false values
+#   4. Trigger a deploy
+
+services:
+  - type: web
+    name: anchor-router-backend
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: STELLAR_NETWORK
+        value: testnet
+      # --- Secret env vars: set manually in dashboard ---
+      - key: DATABASE_URL
+        sync: false        # Neon pooled connection string
+      - key: JWT_SECRET
+        sync: false        # openssl rand -hex 64
+      - key: SECRET_ENCRYPTION_KEY
+        sync: false        # openssl rand -hex 32
+      - key: FRONTEND_ORIGIN
+        sync: false        # https://anchor-router.vercel.app
+      - key: PUBLIC_BASE_URL
+        sync: false        # https://<this-service>.onrender.com
